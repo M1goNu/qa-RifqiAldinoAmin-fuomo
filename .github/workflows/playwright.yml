@@ -1,0 +1,73 @@
+name: Playwright Homepage Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Allows manually triggering the pipeline from the GitHub Actions tab.
+  workflow_dispatch:
+  # Optional: run nightly against staging to catch regressions even without
+  # code changes (staging content/deploys can change independently).
+  schedule:
+    - cron: '0 1 * * *' # 08:00 WIB
+
+env:
+  BASE_URL: https://fe-stage.fuomo.id
+
+jobs:
+  test:
+    name: Run Playwright tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Step 1: Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 2: Install Playwright browsers (+ OS dependencies)
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      # Step 3: Run the automated tests
+      - name: Run Playwright tests
+        run: npx playwright test
+        env:
+          CI: true
+          BASE_URL: ${{ env.BASE_URL }}
+
+      # Step 4: Generate/collect test reports (HTML + JUnit), always run so
+      # reports are available even when tests fail.
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-junit-report
+          path: test-results/junit-report.xml
+          retention-days: 14
+
+      - name: Upload traces & screenshots (failures only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: test-results/
+          retention-days: 14

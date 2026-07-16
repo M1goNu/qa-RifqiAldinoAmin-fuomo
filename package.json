@@ -1,0 +1,21 @@
+{
+  "name": "fuomo-homepage-automation",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript automation test for FUOMO staging homepage",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:desktop": "playwright test --project=desktop-chrome",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://fe-stage.fuomo.id"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.5.0",
+    "typescript": "^5.5.4",
+    "dotenv": "^16.4.5"
+  }
+}
